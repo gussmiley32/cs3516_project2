@@ -146,12 +146,12 @@ Total packets (project2-dns)             |    4    |     4     |    4
 Duration, seconds (project2-dns)         | .076439 |  .076439  | .076439 
 Distinct IPv4 senders (project2-dns)     |    0    |     2     |    2
 Distinct UDP dst ports (project2-dns)    |    0    |     2     |    2
-ARP participants (project2-arp-storm)    |    0    |    312    |    x
-ARP participants (project2-other-network)|    0    |    147    |    x
-Packets to UDP port 53 (edge-ipopts)     |    0    |    10     |    x
-ARP participants (edge-arp)              |    0    |     6     |    x
-Distinct UDP dst ports (edge-mixed)      |    0    |     4     |    x
-Skipped packets (edge-snap34)            |   n/a   |     8     |    x
+ARP participants (project2-arp-storm)    |    0    |     2     |    2
+ARP participants (project2-other-network)|    0    |     55    |    55
+Packets to UDP port 53 (edge-ipopts)     |    0    |     10    |    10
+ARP participants (edge-arp)              |    0    |     6     |    6
+Distinct UDP dst ports (edge-mixed)      |    0    |     4     |    3 (port 5353 skipped, unsure how to fix)
+Skipped packets (edge-snap34)            |   n/a   |     8     |    8
 Skipped packets (edge-shortframes)       |   n/a   |     5     |    5
 
 * Wireshark has no single "skipped" statistic. List the frame numbers you
@@ -163,10 +163,10 @@ Total packets (project2-dns): tshark -r captures/project2-dns.pcap | wc -l
 Duration, seconds (project2-dns): tshark -r captures/project2-dns.pcap -T fields -e frame.time_epoch | awk 'NR==1{first=$1} {last=$1} END{print last-first " seconds"}'
 Distinct IPv4 senders (project2-dns): tshark -r captures/project2-dns.pcap -Y "ip" -T fields -e ip.src | sort -u
 Distinct UDP dst ports (project2-dns): tshark -r captures/project2-dns.pcap -Y "udp" -T fields -e udp.dstport | sort -un
-ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pcap -Y "arp" -T fields \-e arp.src.proto_ipv4 -e arp.dst.proto_ipv4 |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
-ARP participants (project2-other-network): tshark -r captures/project2-other-network.pcap -Y "arp" -T fields \-e arp.src.proto_ipv4 -e arp.dst.proto_ipv4 |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
+ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
+ARP participants (project2-other-network): tshark -r captures/project2-other-network.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 Packets to UDP port 53 (edge-ipopts): tshark -r captures/edge-ipopts.pcap -Y "udp.dstport == 53" | wc -l
-ARP participants (edge-arp): tshark -r captures/edge-arp.pcap -Y "arp" -T fields \-e arp.src.proto_ipv4 -e arp.dst.proto_ipv4 |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
+ARP participants (edge-arp): tshark -r captures/edge-arp.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 Distinct UDP dst ports (edge-mixed): tshark -r captures/edge-mixed.pcap -Y "udp" -T fields -e udp.dstport | sort -un
 Skipped packets (edge-snap34): All, packets were cut off during capture
 Skipped packets (edge-shortframes): 2, 3, 5, 8, 10, packets were cut off during capture
