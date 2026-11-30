@@ -150,7 +150,7 @@ ARP participants (project2-arp-storm)    |    0    |     2     |    2
 ARP participants (project2-other-network)|    0    |     55    |    55
 Packets to UDP port 53 (edge-ipopts)     |    0    |     10    |    10
 ARP participants (edge-arp)              |    0    |     6     |    6
-Distinct UDP dst ports (edge-mixed)      |    0    |     4     |    3 (port 5353 skipped, unsure how to fix)
+Distinct UDP dst ports (edge-mixed)      |    0    |     3     |    3
 Skipped packets (edge-snap34)            |   n/a   |     8     |    8
 Skipped packets (edge-shortframes)       |   n/a   |     5     |    5
 
@@ -167,23 +167,56 @@ ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pca
 ARP participants (project2-other-network): tshark -r captures/project2-other-network.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 Packets to UDP port 53 (edge-ipopts): tshark -r captures/edge-ipopts.pcap -Y "udp.dstport == 53" | wc -l
 ARP participants (edge-arp): tshark -r captures/edge-arp.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
-Distinct UDP dst ports (edge-mixed): tshark -r captures/edge-mixed.pcap -Y "udp" -T fields -e udp.dstport | sort -un
+Distinct UDP dst ports (edge-mixed): tshark -r captures/edge-mixed.pcap -Y "udp" -Y "ip" -T fields -e udp.dstport | sort -un
 Skipped packets (edge-snap34): All, packets were cut off during capture
 Skipped packets (edge-shortframes): 2, 3, 5, 8, 10, packets were cut off during capture
 
 --------------------------------------------------------------------------------
 PART 4: BYTES TO FIELDS
 --------------------------------------------------------------------------------
-(a) One UDP packet from project2-dns.pcap. Frame number: ____
+(a) One UDP packet from project2-dns.pcap. Frame number: 3
     Paste the hex dump, then label by byte offset: the three Ethernet fields,
     the IPv4 version/IHL byte (show the header-length calculation), protocol,
     source and destination addresses, and the UDP source and destination ports
     in hex and in decimal.
+    0000   00 14 bf 37 97 cd 00 16 6f 42 56 07 08 00 45 00
+    0010   00 49 e8 53 40 00 40 11 32 ee c0 a8 01 66 4a 80
+    0020   12 d4 05 27 00 35 00 35 3a cb 79 83 01 00 00 01
+    0030   00 00 00 00 00 00 03 31 30 34 03 31 36 31 03 32
+    0040   33 33 02 36 34 07 69 6e 2d 61 64 64 72 04 61 72
+    0050   70 61 00 00 0c 00 01
+    0x00-0x05: Destination MAC (00:14:bf:37:97:cd)
+    0x06-0x0B: Source MAC (00:16:6f:42:56:07)
+    0x0C-0x0D: Type (IPv4)
+    0x0E: IPv4 Version/IHL (Version 4, Length 20 [5 * 4])
+    0x17: Protocol (UDP)
+    0x1A-0x1D: Source IP (192.168.1.102)
+    0x1E-0x21: Destination IP (74.128.18.212)
+    0x22-0x23: Source UDP Port (0x0527, 1319)
+    0x24-0x25: Destination UDP Port (0x0035, 53)
 
-(b) One ARP packet from project2-arp-storm.pcap. Frame number: ____
+
+
+(b) One ARP packet from project2-arp-storm.pcap. Frame number: 10
     Paste the hex dump, then label by byte offset all nine ARP fields: hardware
     type, protocol type, hardware size, protocol size, opcode, sender MAC,
     sender IP, target MAC, target IP.
+    0000   ff ff ff ff ff ff 00 07 0d af f4 54 08 06 00 01
+    0010   08 00 06 04 00 01 00 07 0d af f4 54 18 a6 ac 01
+    0020   00 00 00 00 00 00 18 a6 ad a8 01 01 04 00 00 00
+    0030   00 02 01 00 03 02 00 00 05 01 03 01
+    0x0D-0x0E: Hardware Type (Ethernet)
+    0x0F-0x11: Protocol Type (IPv4)
+    0x12: Hardware Size (6)
+    0x13: Protocol Size (4)
+    0x14-0x15: Opcode (request)
+    0x16-0x1B: Sender MAC (00:07:0d:af:f4:54)
+    0x1C-0x1F: Send IP (24.166.172.1)
+    0x20-0x25: Target MAC (00:00:00:00:00:00)
+    0x26-0x29: Target IP (24.166.173.168)
+
+
+
 
 --------------------------------------------------------------------------------
 PART 5: EXTENSION
