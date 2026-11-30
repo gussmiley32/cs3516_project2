@@ -185,7 +185,6 @@ void packet_callback(u_char *user, const struct pcap_pkthdr *pkthdr, const u_cha
         std::string tpa = ipv4_to_string(arp_payload + 16);
 
         stats->arp_participants[sha] = spa;
-        stats->arp_participants[tha] = tpa;
     }
 }
 

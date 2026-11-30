@@ -134,6 +134,14 @@ pcap_close(handle);
 
 added to line 259, sanitizer report no longer gives memory leak errors
 
+ARP targets added under ARP participants
+- Line number(s): 188
+- Trigger: project2-other-network.pcap, all broadcast frames
+- Observation: had 2 extra ARP participants, with MAC addresses 00:00... and ff:ff...
+- Root cause: ARP destinations are not supposed to be counted as participants
+- Fix applied, and output after the fix: deleted line 188, MAC addresses no longer appear,
+  and program recognizes the correct number of ARP participants
+
 --------------------------------------------------------------------------------
 PART 3: WIRESHARK RECONCILIATION
 --------------------------------------------------------------------------------
@@ -167,7 +175,7 @@ ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pca
 ARP participants (project2-other-network): tshark -r captures/project2-other-network.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 Packets to UDP port 53 (edge-ipopts): tshark -r captures/edge-ipopts.pcap -Y "udp.dstport == 53" | wc -l
 ARP participants (edge-arp): tshark -r captures/edge-arp.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
-Distinct UDP dst ports (edge-mixed): tshark -r captures/edge-mixed.pcap -Y "udp" -Y "ip" -T fields -e udp.dstport | sort -un
+Distinct UDP dst ports (edge-mixed): tshark -r captures/edge-mixed.pcap -Y "ip && udp" -T fields -e udp.dstport | sort -un
 Skipped packets (edge-snap34): All, packets were cut off during capture
 Skipped packets (edge-shortframes): 2, 3, 5, 8, 10, packets were cut off during capture
 
