@@ -154,7 +154,7 @@ Total packets (project2-dns)             |    4    |     4     |    4
 Duration, seconds (project2-dns)         | .076439 |  .076439  | .076439 
 Distinct IPv4 senders (project2-dns)     |    0    |     2     |    2
 Distinct UDP dst ports (project2-dns)    |    0    |     2     |    2
-ARP participants (project2-arp-storm)    |    0    |     2     |    2
+ARP participants (project2-arp-storm)    |    0    |     1     |    1
 ARP participants (project2-other-network)|    0    |     55    |    55
 Packets to UDP port 53 (edge-ipopts)     |    0    |     10    |    10
 ARP participants (edge-arp)              |    0    |     6     |    6
@@ -171,7 +171,7 @@ Total packets (project2-dns): tshark -r captures/project2-dns.pcap | wc -l
 Duration, seconds (project2-dns): tshark -r captures/project2-dns.pcap -T fields -e frame.time_epoch | awk 'NR==1{first=$1} {last=$1} END{print last-first " seconds"}'
 Distinct IPv4 senders (project2-dns): tshark -r captures/project2-dns.pcap -Y "ip" -T fields -e ip.src | sort -u
 Distinct UDP dst ports (project2-dns): tshark -r captures/project2-dns.pcap -Y "udp" -T fields -e udp.dstport | sort -un
-ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
+ARP participants (project2-arp-storm): tshark -r captures/project2-arp-storm.pcap -Y "arp" -T fields \-e arp.src.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 ARP participants (project2-other-network): tshark -r captures/project2-other-network.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
 Packets to UDP port 53 (edge-ipopts): tshark -r captures/edge-ipopts.pcap -Y "udp.dstport == 53" | wc -l
 ARP participants (edge-arp): tshark -r captures/edge-arp.pcap -Y "arp" -T fields \-e arp.src.hw_mac -e arp.dst.hw_mac |tr '\t' '\n' | grep -v '^$' | sort -u | wc -l
